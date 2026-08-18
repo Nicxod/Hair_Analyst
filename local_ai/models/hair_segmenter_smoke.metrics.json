@@ -1,0 +1,10 @@
+{
+  "dataset": "TsienDragon/figaro_hair_segmentation_1k",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0904641896486282,
+      "test_dice": 1.2551687025499896e-05
+    }
+  ]
+}

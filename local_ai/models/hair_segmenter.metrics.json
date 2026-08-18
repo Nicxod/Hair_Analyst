@@ -1,0 +1,35 @@
+{
+  "dataset": "TsienDragon/figaro_hair_segmentation_1k",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7269336589574814,
+      "test_dice": 0.7783110802856918
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5089167073965073,
+      "test_dice": 0.8156021698165044
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.47326596873998644,
+      "test_dice": 0.8518452768701003
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4241125164628029,
+      "test_dice": 0.7799096318993617
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4027147625088692,
+      "test_dice": 0.8736326351049191
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.38399053943157196,
+      "test_dice": 0.8552395806274975
+    }
+  ]
+}

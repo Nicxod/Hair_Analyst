@@ -1,0 +1,1 @@
+"""Local HairAnalyst AI service."""

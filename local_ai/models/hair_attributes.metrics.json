@@ -1,0 +1,41 @@
+{
+  "dataset": "TsienDragon/figaro_hair_segmentation_1k",
+  "samples": 1000,
+  "classes": [
+    "STRAIGHT HAIR",
+    "WAVY HAIR",
+    "CURLY HAIR",
+    "KINKY / COILY HAIR",
+    "BRAIDS",
+    "DREADLOCKS",
+    "SHORT HAIR"
+  ],
+  "best_validation_accuracy": 0.16,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.9416912364959718,
+      "validation_accuracy": 0.12
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.9377432870864868,
+      "validation_accuracy": 0.12
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.9388791704177857,
+      "validation_accuracy": 0.16
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.9376969623565674,
+      "validation_accuracy": 0.12
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.9356989574432373,
+      "validation_accuracy": 0.115
+    }
+  ]
+}
