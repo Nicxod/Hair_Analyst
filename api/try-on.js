@@ -8,35 +8,6 @@ function parseBase64(dataUrl) {
   return { mimeType: match[1], data: match[2] };
 }
 
-function getStockHairstyleUrl(styleName = '') {
-  const name = styleName.toLowerCase().trim();
-
-  // Avoid (5)
-  if (name.includes('mullet')) return '/hairstyles/extreme_mullet.jpg';
-  if (name.includes('afro')) return '/hairstyles/oversized_afro.jpg';
-  if (name.includes('bangs') || name.includes('bowl')) return '/hairstyles/heavy_straight_bangs.jpg';
-  if (name.includes('flat') || name.includes('long')) return '/hairstyles/long_flat.jpg';
-  if (name.includes('spiky') || name.includes('high fade') || name.includes('undercut') || name.includes('high volume')) {
-    return '/hairstyles/high_fade_spiky.jpg';
-  }
-
-  // Good Alternatives (4)
-  if (name.includes('fringe up')) return '/hairstyles/fringe_up.jpg';
-  if (name.includes('crop') || name.includes('french')) return '/hairstyles/messy_crop.jpg';
-  if (name.includes('curtain') || name.includes('flow')) return '/hairstyles/curtain_flow.jpg';
-  if (name.includes('taper')) return '/hairstyles/tapered_side.jpg';
-  if (name.includes('side swept')) return '/hairstyles/side_swept_fringe.jpg';
-
-  // Best Matches (5)
-  if (name.includes('comma')) return '/hairstyles/comma_hair.jpg';
-  if (name.includes('middle part') || name.includes('mid part')) return '/hairstyles/middle_part.jpg';
-  if (name.includes('quiff')) return '/hairstyles/textured_quiff.jpg';
-  if (name.includes('slick back')) return '/hairstyles/slick_back.jpg';
-  if (name.includes('side part')) return '/hairstyles/classic_side_part.jpg';
-
-  return '/hairstyles/classic_side_part.jpg';
-}
-
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -105,9 +76,10 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ imageDataUrl: getStockHairstyleUrl(styleName) });
+    // Return null so frontend displays the uploaded user's face with dynamic hair styling
+    return res.status(200).json({ imageDataUrl: null });
   } catch (error) {
     console.error('[Vercel API Try-on] Error:', error.message);
-    return res.status(500).json({ error: error.message });
+    return res.status(200).json({ imageDataUrl: null });
   }
 }

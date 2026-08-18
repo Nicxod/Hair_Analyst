@@ -6,7 +6,10 @@ import {
   Scissors,
   RefreshCw,
   Save,
-  Check
+  Check,
+  MoveUp,
+  MoveDown,
+  Sliders
 } from 'lucide-react';
 import UserVirtualTryOnCard from './UserVirtualTryOnCard';
 import HairstyleDetailModal from './HairstyleDetailModal';
@@ -21,6 +24,7 @@ export default function AnalysisReport({
   const [selectedHairstyle, setSelectedHairstyle] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('best_match');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [hairOffsetY, setHairOffsetY] = useState(0);
 
   if (!analysisData) return null;
 
@@ -67,7 +71,7 @@ export default function AnalysisReport({
     <div className="report-wrapper max-w-5xl mx-auto p-3 sm:p-6 space-y-6 text-slate-100 animate-fade-in">
       {/* Top Action Bar & Hair Fit Fine-Tuning */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-lg">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onNewAnalysis}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
@@ -75,7 +79,31 @@ export default function AnalysisReport({
             <RefreshCw className="w-4 h-4 text-emerald-400" /> Analisis Ulang
           </button>
 
-
+          {/* Quick Hair Alignment Adjustment */}
+          <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
+            <Sliders className="w-3.5 h-3.5 text-slate-400 mr-1" />
+            <span className="text-slate-400 font-semibold hidden sm:inline">Posisi Rambut:</span>
+            <button
+              onClick={() => setHairOffsetY(prev => prev - 8)}
+              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer"
+              title="Naikkan posisi rambut"
+            >
+              <MoveUp className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setHairOffsetY(prev => prev + 8)}
+              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer"
+              title="Turunkan posisi rambut"
+            >
+              <MoveDown className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setHairOffsetY(0)}
+              className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 hover:text-white cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -197,7 +225,7 @@ export default function AnalysisReport({
           </div>
         </div>
 
-        {/* SECTION 2: BEST MATCHES (Using User Actual Face Photo) */}
+        {/* SECTION 2: BEST MATCHES */}
         <div className="border-t border-slate-800">
           <div className="bg-emerald-800/80 px-6 py-2.5 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-300" />
@@ -214,13 +242,14 @@ export default function AnalysisReport({
               <button
                 key={idx}
                 onClick={() => handleCardClick(item, 'best_match')}
-                className="group relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden hover:border-emerald-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left"
+                className="group relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden hover:border-emerald-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left cursor-pointer"
               >
                 <UserVirtualTryOnCard
                   userPhotoUrl={mainPhoto}
                   styleName={item.name}
                   category="best_match"
                   gender={gender}
+                  hairOffsetY={hairOffsetY}
                 />
                 <div className="p-2 bg-slate-950 text-center border-t border-slate-800/80">
                   <p className="text-[10px] sm:text-xs font-black text-slate-200 tracking-tight uppercase truncate">
@@ -232,7 +261,7 @@ export default function AnalysisReport({
           </div>
         </div>
 
-        {/* SECTION 3: GOOD ALTERNATIVES & QUICK TIPS (Using User Actual Face Photo) */}
+        {/* SECTION 3: GOOD ALTERNATIVES & QUICK TIPS */}
         <div className="border-t border-slate-800 grid grid-cols-1 md:grid-cols-12">
           {/* GOOD ALTERNATIVES GRID */}
           <div className="md:col-span-8 border-b md:border-b-0 md:border-r border-slate-800">
@@ -247,14 +276,15 @@ export default function AnalysisReport({
                 <button
                   key={idx}
                   onClick={() => handleCardClick(item, 'good_alternative')}
-                  className="group relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden hover:border-amber-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left"
+                  className="group relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden hover:border-amber-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left cursor-pointer"
                 >
-                <UserVirtualTryOnCard
+                  <UserVirtualTryOnCard
                     userPhotoUrl={mainPhoto}
                     styleName={item.name}
                     category="good_alternative"
                     gender={gender}
-                />
+                    hairOffsetY={hairOffsetY}
+                  />
                   <div className="p-2 bg-slate-950 text-center border-t border-slate-800/80">
                     <p className="text-[10px] sm:text-xs font-black text-slate-200 tracking-tight uppercase truncate">
                       {item.name}
@@ -283,7 +313,7 @@ export default function AnalysisReport({
           </div>
         </div>
 
-        {/* SECTION 4: AVOID & KEY TAKEAWAY (Using User Actual Face Photo) */}
+        {/* SECTION 4: AVOID & KEY TAKEAWAY */}
         <div className="border-t border-slate-800 grid grid-cols-1 md:grid-cols-12">
           {/* AVOID GRID */}
           <div className="md:col-span-8 border-b md:border-b-0 md:border-r border-slate-800">
@@ -298,14 +328,15 @@ export default function AnalysisReport({
                 <button
                   key={idx}
                   onClick={() => handleCardClick(item, 'avoid')}
-                  className="group relative rounded-xl border border-rose-950/80 bg-slate-950 overflow-hidden hover:border-rose-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left"
+                  className="group relative rounded-xl border border-rose-950/80 bg-slate-950 overflow-hidden hover:border-rose-500/80 transition-all duration-300 hover:scale-[1.03] focus:outline-none text-left cursor-pointer"
                 >
-                <UserVirtualTryOnCard
+                  <UserVirtualTryOnCard
                     userPhotoUrl={mainPhoto}
                     styleName={item.name}
                     category="avoid"
                     gender={gender}
-                />
+                    hairOffsetY={hairOffsetY}
+                  />
                   <div className="p-2 bg-slate-950 text-center border-t border-slate-800/80">
                     <p className="text-[10px] sm:text-xs font-black text-rose-200 tracking-tight uppercase truncate">
                       {item.name}

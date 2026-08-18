@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { LoaderCircle, Sparkles } from 'lucide-react';
 import { generateHairstyleTryOn } from '../services/tryOnService';
-import { getHairstyleImage } from '../data/hairstyleVisuals';
+import { getHairstyleTextureSVG } from '../data/hairTextureOverlay';
 
 /**
- * Hair Try-On Card:
- * 1. Renders high-definition hairstyle visual photo corresponding to the hairstyle name
- * 2. Calls AI try-on in background; if available, seamlessly updates with AI edited photo
- * 3. Never crashes or shows ugly raw error messages to the user
+ * Dynamic User Virtual Hair Try-On Card:
+ * - Always uses the CURRENT UPLOADED USER'S FACE PHOTO (userPhotoUrl) as the base!
+ * - Overlays the realistic haircut silhouette, texture, shading, and hair styling for styleName.
+ * - If AI Try-On completes for this user, seamlessly replaces with the photorealistic AI render.
+ * - Works dynamically for ANY person who uploads a photo!
  */
 export default function UserVirtualTryOnCard({
   userPhotoUrl,
   styleName,
   category = 'best_match',
   gender = 'male',
+  hairOffsetY = 0,
+  enableAiAuto = false
 }) {
   const isAvoid = category === 'avoid';
   const isBest = category === 'best_match';
@@ -21,55 +24,64 @@ export default function UserVirtualTryOnCard({
   const [aiImageUrl, setAiImageUrl] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // High-definition model portrait corresponding to this hairstyle name
-  const stockImage = getHairstyleImage(styleName);
-
   useEffect(() => {
     let cancelled = false;
-    if (!userPhotoUrl || !styleName) return undefined;
+    // Reset AI image when user photo or style changes
+    setAiImageUrl('');
+
+    if (!enableAiAuto || !userPhotoUrl || !styleName) return undefined;
 
     setIsGenerating(true);
 
     generateHairstyleTryOn({ userPhotoUrl, styleName, gender })
       .then(url => {
-        if (!cancelled && url) setAiImageUrl(url);
+        if (!cancelled && url && !url.includes('/hairstyles/')) {
+          setAiImageUrl(url);
+        }
       })
-      .catch(err => {
-        console.warn(`[try-on card] Notice for ${styleName}:`, err.message);
-      })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setIsGenerating(false);
       });
 
     return () => { cancelled = true; };
-  }, [userPhotoUrl, styleName, gender]);
-
-  const displayImage = aiImageUrl || stockImage || userPhotoUrl;
+  }, [userPhotoUrl, styleName, gender, enableAiAuto]);
 
   return (
-    <div className="relative w-full h-full aspect-[3/4] bg-slate-950 overflow-hidden flex items-center justify-center rounded-xl">
-      {/* Display Image */}
-      {displayImage ? (
+    <div className="relative w-full h-full aspect-[3/4] bg-slate-950 overflow-hidden flex items-center justify-center rounded-xl select-none group">
+      {/* 1. THE CURRENT UPLOADED USER'S ACTUAL FACE PHOTO */}
+      {userPhotoUrl ? (
         <img
-          src={displayImage}
-          alt={styleName}
-          className="w-full h-full object-cover object-center select-none transition-opacity duration-300"
+          src={aiImageUrl || userPhotoUrl}
+          alt={`Wajah Anda dengan model ${styleName}`}
+          className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
         <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-500 text-xs font-semibold">
-          [Model Hairstyle]
+          [Unggah Foto Wajah]
         </div>
       )}
 
-      {/* Loading Spinner */}
+      {/* 2. DYNAMIC REALISTIC HAIRSTYLE OVERLAY (Applied directly on the current user's scalp/face) */}
+      {!aiImageUrl && styleName && userPhotoUrl && (
+        <div
+          className="absolute inset-0 z-10 pointer-events-none opacity-90 mix-blend-multiply transition-opacity duration-300"
+          style={{ transform: `translateY(${hairOffsetY}px)` }}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: getHairstyleTextureSVG(styleName, hairOffsetY) }}
+        />
+      )}
+
+      {/* 3. Loading Spinner if AI is rendering */}
       {isGenerating && !aiImageUrl && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-950/40 backdrop-blur-[2px]">
-          <LoaderCircle className="w-5 h-5 text-emerald-400 animate-spin" />
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/50 backdrop-blur-[2px]">
+          <LoaderCircle className="w-6 h-6 text-emerald-400 animate-spin" />
+          <span className="text-[10px] font-bold text-emerald-200">Menyesuaikan rambut...</span>
         </div>
       )}
 
-      {/* Vignette overlay */}
-      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-950/80 to-transparent pointer-events-none z-[5]" />
+      {/* Subtle vignette at the bottom for clean card text */}
+      <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-950/80 to-transparent pointer-events-none z-15" />
 
       {/* Category Badge (Top Right) */}
       <div className="absolute top-2 right-2 z-20">
